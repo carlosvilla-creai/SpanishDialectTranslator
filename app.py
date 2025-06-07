@@ -1,0 +1,211 @@
+import streamlit as st
+import os
+from gemini_client import GeminiClient
+
+# Page configuration
+st.set_page_config(
+    page_title="Traductor de Español(es)",
+    page_icon="🌎",
+    layout="wide"
+)
+
+# Initialize Gemini client
+@st.cache_resource
+def get_gemini_client():
+    api_key = os.getenv("GEMINI_API_KEY", "")
+    if not api_key:
+        st.error("⚠️ API key not found. Please set the GEMINI_API_KEY environment variable.")
+        st.stop()
+    return GeminiClient(api_key)
+
+def main():
+    # Header
+    st.title("🌎 Traductor de Español(es)")
+    st.markdown("Traduce texto español a formas coloquiales de diferentes países latinoamericanos")
+    
+    # Sidebar for configuration
+    with st.sidebar:
+        st.header("⚙️ Configuración")
+        
+        # Target dialect selection
+        dialect_options = {
+            "Mexican Spanish": {
+                "country": "Mexico",
+                "city": "Ciudad de México",
+                "description": "Español mexicano"
+            },
+            "Argentinian Spanish": {
+                "country": "Argentina",
+                "city": "Buenos Aires",
+                "description": "Español argentino"
+            },
+            "Costa Rican Spanish": {
+                "country": "Costa Rica",
+                "city": "San José",
+                "description": "Español costarricense"
+            },
+            "Chilean Spanish": {
+                "country": "Chile",
+                "city": "Santiago",
+                "description": "Español chileno"
+            },
+            "Colombian Spanish": {
+                "country": "Colombia",
+                "city": "Bogotá",
+                "description": "Español colombiano"
+            }
+        }
+        
+        selected_dialect = st.selectbox(
+            "🌍 Dialecto objetivo:",
+            options=list(dialect_options.keys()),
+            help="Selecciona el dialecto español al que quieres traducir"
+        )
+        
+        # Tone selector
+        tone_options = {
+            "Informal": "informal y amigable",
+            "Neutral": "neutral y estándar",
+            "Formal": "formal y respetuoso"
+        }
+        
+        selected_tone = st.selectbox(
+            "🎭 Tono:",
+            options=list(tone_options.keys()),
+            help="Selecciona el tono de la traducción"
+        )
+        
+        # Display selection summary
+        st.markdown("---")
+        st.markdown("**📋 Configuración actual:**")
+        st.markdown(f"**Dialecto:** {dialect_options[selected_dialect]['description']}")
+        st.markdown(f"**Tono:** {tone_options[selected_tone]}")
+    
+    # Main content area
+    col1, col2 = st.columns([1, 1])
+    
+    with col1:
+        st.header("📝 Texto Original")
+        
+        # Text input
+        input_text = st.text_area(
+            "Escribe tu texto en español:",
+            height=200,
+            placeholder="Ejemplo: Hola, ¿cómo estás? Espero que tengas un buen día.",
+            help="Ingresa cualquier oración en español que quieras traducir"
+        )
+        
+        # Translation button
+        translate_button = st.button(
+            "🔄 Traducir",
+            type="primary",
+            use_container_width=True,
+            disabled=not input_text.strip()
+        )
+    
+    with col2:
+        st.header("🎯 Traducción")
+        
+        # Translation output area
+        if translate_button and input_text.strip():
+            with st.spinner("🤖 Traduciendo..."):
+                try:
+                    # Initialize client
+                    client = get_gemini_client()
+                    
+                    # Get dialect info
+                    dialect_info = dialect_options[selected_dialect]
+                    
+                    # Perform translation
+                    result = client.translate_text(
+                        text=input_text.strip(),
+                        target_dialect=selected_dialect,
+                        country=dialect_info["country"],
+                        city=dialect_info["city"],
+                        tone=selected_tone
+                    )
+                    
+                    if result["success"]:
+                        # Display successful translation
+                        st.success("✅ Traducción completada")
+                        
+                        # Show translation in a nice container
+                        with st.container():
+                            st.markdown("**🗣️ Resultado:**")
+                            st.markdown(f"*{result['translation']}*")
+                            
+                            # Additional info
+                            st.markdown("---")
+                            st.markdown(f"**🌍 Dialecto:** {dialect_info['description']}")
+                            st.markdown(f"**🎭 Tono:** {tone_options[selected_tone]}")
+                            st.markdown(f"**📍 Región:** {dialect_info['city']}, {dialect_info['country']}")
+                        
+                        # Future features placeholder comments
+                        # TODO: Add TTS integration with Chatterbox API
+                        # TODO: Log translation to Google Sheets via n8n
+                        # TODO: Add feedback buttons (👍/👎) for prompt improvement
+                        
+                    else:
+                        st.error(f"❌ Error en la traducción: {result['error']}")
+                        
+                except Exception as e:
+                    st.error(f"❌ Error inesperado: {str(e)}")
+                    st.markdown("Por favor, verifica tu conexión a internet y vuelve a intentar.")
+        
+        elif not input_text.strip():
+            st.info("👆 Escribe algo de texto para traducir")
+        else:
+            st.info("✨ La traducción aparecerá aquí")
+    
+    # Footer with additional information
+    st.markdown("---")
+    with st.expander("ℹ️ Información adicional"):
+        st.markdown("""
+        **¿Cómo funciona?**
+        
+        Esta aplicación utiliza inteligencia artificial (Gemini Flash 2.0) para traducir texto español 
+        a formas coloquiales específicas de diferentes países latinoamericanos.
+        
+        **Dialectos disponibles:**
+        - 🇲🇽 **Mexicano**: Modismos y expresiones típicas de México
+        - 🇦🇷 **Argentino**: Lunfardo y expresiones rioplatenses
+        - 🇨🇷 **Costarricense**: Expresiones típicas de Costa Rica
+        - 🇨🇱 **Chileno**: Chilenismos y expresiones locales
+        - 🇨🇴 **Colombiano**: Expresiones típicas de Colombia
+        
+        **Tonos disponibles:**
+        - **Informal**: Para conversaciones casuales entre amigos
+        - **Neutral**: Para situaciones cotidianas generales
+        - **Formal**: Para contextos profesionales o respetuosos
+        """)
+    
+    # Future features section (commented)
+    """
+    # Future Features (Commented for implementation):
+    
+    # 1. TTS Integration
+    if st.button("🔊 Escuchar traducción"):
+        # TODO: Integrate with Chatterbox TTS API
+        # tts_result = chatterbox_client.text_to_speech(result['translation'])
+        # st.audio(tts_result)
+        pass
+    
+    # 2. Feedback System
+    col_feedback1, col_feedback2 = st.columns([1, 1])
+    with col_feedback1:
+        if st.button("👍 Buena traducción"):
+            # TODO: Log positive feedback for prompt improvement
+            pass
+    with col_feedback2:
+        if st.button("👎 Mejorar traducción"):
+            # TODO: Log negative feedback for prompt improvement
+            pass
+    
+    # 3. Translation History
+    if st.button("📊 Ver historial"):
+        # TODO: Display translation history from Google Sheets
+        pass
+    """
+
+if __name__ == "__main__":
+    main()

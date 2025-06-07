@@ -12,9 +12,9 @@ st.set_page_config(
 # Initialize Gemini client
 @st.cache_resource
 def get_gemini_client():
-    api_key = os.getenv("GEMINI_API_KEY", "")
+    api_key = os.getenv("GOOGLE_API_KEY", "")
     if not api_key:
-        st.error("⚠️ API key not found. Please set the GEMINI_API_KEY environment variable.")
+        st.error("⚠️ API key not found. Please set the GOOGLE_API_KEY environment variable.")
         st.stop()
     return GeminiClient(api_key)
 
@@ -53,6 +53,36 @@ def main():
                 "country": "Colombia",
                 "city": "Bogotá",
                 "description": "Español colombiano"
+            },
+            "Miami Spanish": {
+                "country": "United States",
+                "city": "Miami",
+                "description": "Español de Miami"
+            },
+            "Nicaraguan Spanish": {
+                "country": "Nicaragua",
+                "city": "Managua",
+                "description": "Español nicaragüense"
+            },
+            "Venezuelan Spanish": {
+                "country": "Venezuela",
+                "city": "Caracas",
+                "description": "Español venezolano"
+            },
+            "Ecuadorian Spanish": {
+                "country": "Ecuador",
+                "city": "Quito",
+                "description": "Español ecuatoriano"
+            },
+            "Peruvian Spanish": {
+                "country": "Peru",
+                "city": "Lima",
+                "description": "Español peruano"
+            },
+            "Uruguayan Spanish": {
+                "country": "Uruguay",
+                "city": "Montevideo",
+                "description": "Español uruguayo"
             }
         }
         
@@ -172,6 +202,12 @@ def main():
         - 🇨🇷 **Costarricense**: Expresiones típicas de Costa Rica
         - 🇨🇱 **Chileno**: Chilenismos y expresiones locales
         - 🇨🇴 **Colombiano**: Expresiones típicas de Colombia
+        - 🇺🇸 **Miami**: Español cubano-americano y expresiones de Miami
+        - 🇳🇮 **Nicaragüense**: Expresiones típicas de Nicaragua
+        - 🇻🇪 **Venezolano**: Modismos y expresiones venezolanas
+        - 🇪🇨 **Ecuatoriano**: Expresiones típicas de Ecuador
+        - 🇵🇪 **Peruano**: Modismos y expresiones peruanas
+        - 🇺🇾 **Uruguayo**: Expresiones rioplatenses uruguayas
         
         **Tonos disponibles:**
         - **Informal**: Para conversaciones casuales entre amigos

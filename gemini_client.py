@@ -17,7 +17,7 @@ class GeminiClient:
             api_key (str): Google Gemini API key
         """
         self.api_key = api_key
-        self.base_url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent"
+        self.base_url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent"
         self.headers = {
             "Content-Type": "application/json"
         }

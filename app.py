@@ -207,7 +207,9 @@ def main():
                         
                         with col_feedback3:
                             slack_client = get_slack_client()
+                            st.write(f"🔍 DEBUG: Slack configured: {slack_client.is_configured}")
                             if slack_client.is_configured:
+                                st.write("🔍 DEBUG: Showing Slack button")
                                 if st.button("📤 Enviar a Slack", key="send_slack", help="Compartir traducción con el equipo"):
                                     st.write("🔍 DEBUG: Button clicked!")
                                     try:
@@ -233,6 +235,7 @@ def main():
                                         st.error(f"❌ Error inesperado: {str(e)}")
                                         st.write(f"🔍 DEBUG: Exception details: {str(e)}")
                             else:
+                                st.write("🔍 DEBUG: Slack NOT configured")
                                 st.warning("⚙️ Slack no configurado")
                         
                         # Future features placeholder comments

@@ -16,6 +16,7 @@ class SlackClient:
         """
         self.webhook_url = os.getenv("SP_T_BOT_SLCK_WH", "")
         self.is_configured = bool(self.webhook_url)
+        print(f"[DEBUG] SlackClient initialized: configured={self.is_configured}, url={self.webhook_url[:50] if self.webhook_url else 'EMPTY'}...")
     
     def format_translation_message(self, original_text: str, translation: str, 
                                  dialect: str, tone: str, country: str, city: str) -> Dict[str, Any]:

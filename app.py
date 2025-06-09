@@ -1,6 +1,7 @@
 import streamlit as st
 import os
 from gemini_client import GeminiClient
+from tts_client import TTSClient
 
 # Page configuration
 st.set_page_config(

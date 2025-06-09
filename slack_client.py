@@ -20,7 +20,7 @@ class SlackClient:
     def format_translation_message(self, original_text: str, translation: str, 
                                  dialect: str, tone: str, country: str, city: str) -> Dict[str, Any]:
         """
-        Format translation data into Slack message with rich formatting
+        Format translation data into Slack message with simple text formatting
         
         Args:
             original_text (str): Original Spanish text
@@ -35,64 +35,24 @@ class SlackClient:
         """
         timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         
-        # Create rich message with blocks for better formatting
+        # Create simple text message for better compatibility
+        message_text = f"""🌎 **Nueva Traducción a {dialect}**
+
+📝 **Texto original:** {original_text}
+
+🗣️ **Traducción:** _{translation}_
+
+📍 **Detalles:**
+• Dialecto: {dialect}
+• Tono: {tone}
+• Región: {city}, {country}
+• Fecha: {timestamp}
+
+---
+Enviado desde Traductor de Español(es)"""
+        
         message = {
-            "text": f"Nueva traducción: {dialect}",
-            "blocks": [
-                {
-                    "type": "header",
-                    "text": {
-                        "type": "plain_text",
-                        "text": f"🌎 Traducción a {dialect}"
-                    }
-                },
-                {
-                    "type": "section",
-                    "fields": [
-                        {
-                            "type": "mrkdwn",
-                            "text": f"*Texto original:*\n{original_text}"
-                        },
-                        {
-                            "type": "mrkdwn",
-                            "text": f"*Traducción:*\n_{translation}_"
-                        }
-                    ]
-                },
-                {
-                    "type": "section",
-                    "fields": [
-                        {
-                            "type": "mrkdwn",
-                            "text": f"*Dialecto:* {dialect}"
-                        },
-                        {
-                            "type": "mrkdwn",
-                            "text": f"*Tono:* {tone}"
-                        },
-                        {
-                            "type": "mrkdwn",
-                            "text": f"*Región:* {city}, {country}"
-                        },
-                        {
-                            "type": "mrkdwn",
-                            "text": f"*Fecha:* {timestamp}"
-                        }
-                    ]
-                },
-                {
-                    "type": "divider"
-                },
-                {
-                    "type": "context",
-                    "elements": [
-                        {
-                            "type": "mrkdwn",
-                            "text": "Enviado desde Traductor de Español(es) 🚀"
-                        }
-                    ]
-                }
-            ]
+            "text": message_text
         }
         
         return message
@@ -126,6 +86,10 @@ class SlackClient:
                 original_text, translation, dialect, tone, country, city
             )
             
+            # Debug: Log the payload
+            print(f"Sending to Slack: {self.webhook_url[:50]}...")
+            print(f"Payload: {json.dumps(message_payload, indent=2)}")
+            
             # Send to Slack
             response = requests.post(
                 self.webhook_url,
@@ -133,6 +97,9 @@ class SlackClient:
                 json=message_payload,
                 timeout=10
             )
+            
+            print(f"Response status: {response.status_code}")
+            print(f"Response text: {response.text}")
             
             if response.status_code == 200:
                 return {

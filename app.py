@@ -243,17 +243,6 @@ def main():
         - **Informal**: Para conversaciones casuales entre amigos
         - **Neutral**: Para situaciones cotidianas generales
         - **Formal**: Para contextos profesionales o respetuosos
-        
-        **🎤 Configuración de voces:**
-        
-        Las voces disponibles dependen de tu navegador y sistema operativo. Para obtener más voces en español:
-        
-        - **Windows + Chrome/Edge**: Configuración > Idiomas > Agregar idiomas españoles
-        - **Mac + Safari/Chrome**: Preferencias del Sistema > Accesibilidad > Voz > Personalizar
-        - **Android**: Configuración > Idioma > Texto a voz > Instalar datos de voz
-        - **iOS**: Configuración > Accesibilidad > Contenido hablado > Voces
-        
-        Después de instalar nuevas voces, reinicia el navegador y usa el botón "Ver voces" para verificar.
         """)
     
     # Future features section (commented)

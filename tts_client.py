@@ -104,7 +104,17 @@ class TTSClient:
             </button>
             <span id="tts-status" style="margin-left: 10px; font-size: 12px; color: #666;"></span>
         </div>
-        <div id="voice-info" style="font-size: 11px; color: #888; margin-top: 5px;"></div>
+        <div id="voice-info" style="
+            font-size: 12px; 
+            color: #333; 
+            margin-top: 10px; 
+            padding: 8px; 
+            background-color: #f8f9fa; 
+            border-radius: 4px; 
+            border: 1px solid #e9ecef;
+            min-height: 20px;
+            line-height: 1.4;
+        "></div>
         
         <script>
         let availableVoices = [];
@@ -190,12 +200,25 @@ class TTSClient:
             const spanishVoices = availableVoices.filter(voice => voice.lang.startsWith('es'));
             
             if (spanishVoices.length > 0) {{
-                const voiceList = spanishVoices.map(voice => 
-                    `${{voice.name}} (${{voice.lang}})`
-                ).join(', ');
-                voiceInfoElement.innerHTML = `<strong>Voces españolas disponibles:</strong><br>${{voiceList}}`;
+                let voiceList = spanishVoices.map(voice => 
+                    `• ${{voice.name}} (${{voice.lang}})`
+                ).join('<br>');
+                voiceInfoElement.innerHTML = `
+                    <strong>📢 Voces españolas disponibles en tu navegador:</strong><br><br>
+                    ${{voiceList}}
+                    <br><br>
+                    <em>Total: ${{spanishVoices.length}} voces encontradas</em>
+                `;
             }} else {{
-                voiceInfoElement.textContent = "No se encontraron voces en español en este navegador";
+                voiceInfoElement.innerHTML = `
+                    <strong>⚠️ No se encontraron voces específicas en español</strong><br>
+                    Se usará la voz predeterminada del navegador.
+                `;
+            }}
+            
+            // Show all voices for debugging if needed
+            if (availableVoices.length > spanishVoices.length) {{
+                voiceInfoElement.innerHTML += `<br><br><small><strong>Otras voces disponibles:</strong> ${{availableVoices.length - spanishVoices.length}} voces adicionales</small>`;
             }}
         }}
         </script>

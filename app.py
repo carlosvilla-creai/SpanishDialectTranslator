@@ -3,6 +3,7 @@ import streamlit.components.v1 as components
 import os
 from gemini_client import GeminiClient
 from tts_client import TTSClient
+from slack_client import SlackClient
 
 # Page configuration
 st.set_page_config(
@@ -24,6 +25,11 @@ def get_gemini_client():
 @st.cache_resource
 def get_tts_client():
     return TTSClient()
+
+# Initialize Slack client
+@st.cache_resource
+def get_slack_client():
+    return SlackClient()
 
 def main():
     # Header
@@ -200,6 +206,27 @@ def main():
                             if st.button("👎 Mejorar", key="bad_feedback"):
                                 st.info("Gracias por tu feedback. Trabajaremos en mejorar.")
                                 # TODO: Log negative feedback for prompt improvement
+                        
+                        with col_feedback3:
+                            slack_client = get_slack_client()
+                            if slack_client.is_configured:
+                                if st.button("📤 Enviar a Slack", key="send_slack"):
+                                    with st.spinner("Enviando a Slack..."):
+                                        slack_result = slack_client.send_translation(
+                                            original_text=input_text.strip(),
+                                            translation=result['translation'],
+                                            dialect=selected_dialect,
+                                            tone=selected_tone,
+                                            country=dialect_info["country"],
+                                            city=dialect_info["city"]
+                                        )
+                                        
+                                        if slack_result["success"]:
+                                            st.success("✅ Enviado a Slack exitosamente!")
+                                        else:
+                                            st.error(f"❌ Error: {slack_result['message']}")
+                            else:
+                                st.info("⚙️ Slack no configurado")
                         
                         # Future features placeholder comments
                         # TODO: Log translation to Google Sheets via n8n

@@ -179,7 +179,7 @@ def main():
                                     dialect=selected_dialect,
                                     tone=selected_tone
                                 )
-                                components.html(tts_html, height=120)
+                                components.html(tts_html, height=200)
                             
                             # Additional info
                             st.markdown("---")

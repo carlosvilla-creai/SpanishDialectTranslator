@@ -209,7 +209,9 @@ def main():
                             slack_client = get_slack_client()
                             if slack_client.is_configured:
                                 if st.button("📤 Enviar a Slack", key="send_slack", help="Compartir traducción con el equipo"):
+                                    st.write("🔍 DEBUG: Button clicked!")
                                     try:
+                                        st.write(f"🔍 DEBUG: Sending translation: {result['translation'][:50]}...")
                                         with st.spinner("Enviando a Slack..."):
                                             slack_result = slack_client.send_translation(
                                                 original_text=input_text.strip(),
@@ -220,6 +222,8 @@ def main():
                                                 city=dialect_info["city"]
                                             )
                                             
+                                            st.write(f"🔍 DEBUG: Slack result: {slack_result}")
+                                            
                                             if slack_result["success"]:
                                                 st.success("✅ Enviado a Slack exitosamente!")
                                             else:
@@ -227,6 +231,7 @@ def main():
                                                 st.error(f"Detalles: {slack_result.get('error', 'Sin detalles')}")
                                     except Exception as e:
                                         st.error(f"❌ Error inesperado: {str(e)}")
+                                        st.write(f"🔍 DEBUG: Exception details: {str(e)}")
                             else:
                                 st.warning("⚙️ Slack no configurado")
                         

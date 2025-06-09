@@ -86,10 +86,6 @@ Enviado desde Traductor de Español(es)"""
                 original_text, translation, dialect, tone, country, city
             )
             
-            # Debug: Log the payload
-            print(f"Sending to Slack: {self.webhook_url[:50]}...")
-            print(f"Payload: {json.dumps(message_payload, indent=2)}")
-            
             # Send to Slack
             response = requests.post(
                 self.webhook_url,
@@ -97,9 +93,6 @@ Enviado desde Traductor de Español(es)"""
                 json=message_payload,
                 timeout=10
             )
-            
-            print(f"Response status: {response.status_code}")
-            print(f"Response text: {response.text}")
             
             if response.status_code == 200:
                 return {

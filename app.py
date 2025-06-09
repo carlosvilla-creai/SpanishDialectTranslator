@@ -32,6 +32,33 @@ def get_slack_client():
     return SlackClient()
 
 def main():
+    # Handle Slack sending if button was clicked
+    if hasattr(st.session_state, 'last_translation'):
+        # Check if Slack button was clicked by looking for the key in session state
+        if st.session_state.get('send_slack_clicked', False):
+            slack_client = get_slack_client()
+            if slack_client.is_configured:
+                try:
+                    translation_data = st.session_state.last_translation
+                    slack_result = slack_client.send_translation(
+                        original_text=translation_data['original_text'],
+                        translation=translation_data['translation'],
+                        dialect=translation_data['dialect'],
+                        tone=translation_data['tone'],
+                        country=translation_data['country'],
+                        city=translation_data['city']
+                    )
+                    
+                    if slack_result["success"]:
+                        st.success("✅ Enviado a Slack exitosamente!")
+                    else:
+                        st.error(f"❌ Error: {slack_result['message']}")
+                except Exception as e:
+                    st.error(f"❌ Error inesperado: {str(e)}")
+            
+            # Reset the flag
+            st.session_state.send_slack_clicked = False
+    
     # Header
     st.title("🌎 Traductor de Español(es)")
     st.markdown("Traduce texto español a formas coloquiales de diferentes países latinoamericanos")
@@ -169,6 +196,17 @@ def main():
                     )
                     
                     if result["success"]:
+                        # Store translation data in session state for button persistence
+                        st.session_state.last_translation = {
+                            'original_text': input_text.strip(),
+                            'translation': result['translation'],
+                            'dialect': selected_dialect,
+                            'tone': selected_tone,
+                            'country': dialect_info["country"],
+                            'city': dialect_info["city"],
+                            'dialect_description': dialect_info['description']
+                        }
+                        
                         # Display successful translation
                         st.success("✅ Traducción completada")
                         
@@ -200,37 +238,19 @@ def main():
                         with col_feedback1:
                             if st.button("👍 Excelente", key="good_feedback"):
                                 st.success("¡Gracias por tu feedback positivo!")
-                                # TODO: Log positive feedback for prompt improvement
                         
                         with col_feedback2:
                             if st.button("👎 Mejorar", key="bad_feedback"):
                                 st.info("Gracias por tu feedback. Trabajaremos en mejorar.")
-                                # TODO: Log negative feedback for prompt improvement
                         
                         with col_feedback3:
                             slack_client = get_slack_client()
                             if slack_client.is_configured:
                                 if st.button("📤 Enviar a Slack", key="send_slack", help="Compartir traducción con el equipo"):
-                                    try:
-                                        with st.spinner("Enviando a Slack..."):
-                                            slack_result = slack_client.send_translation(
-                                                original_text=input_text.strip(),
-                                                translation=result['translation'],
-                                                dialect=selected_dialect,
-                                                tone=selected_tone,
-                                                country=dialect_info["country"],
-                                                city=dialect_info["city"]
-                                            )
-                                            
-                                            if slack_result["success"]:
-                                                st.success("✅ Enviado a Slack exitosamente!")
-                                            else:
-                                                st.error(f"❌ Error: {slack_result['message']}")
-                                                st.error(f"Detalles: {slack_result.get('error', 'Sin detalles')}")
-                                    except Exception as e:
-                                        st.error(f"❌ Error inesperado: {str(e)}")
+                                    st.session_state.send_slack_clicked = True
+                                    st.rerun()
                             else:
-                                st.warning("⚙️ Slack no configurado - webhook faltante")
+                                st.warning("⚙️ Slack no configurado")
                         
                         # Future features placeholder comments
                         # TODO: Log translation to Google Sheets via n8n

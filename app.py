@@ -1,4 +1,5 @@
 import streamlit as st
+import streamlit.components.v1 as components
 import os
 from gemini_client import GeminiClient
 from tts_client import TTSClient
@@ -18,6 +19,11 @@ def get_gemini_client():
         st.error("⚠️ API key not found. Please set the GOOGLE_API_KEY environment variable.")
         st.stop()
     return GeminiClient(api_key)
+
+# Initialize TTS client
+@st.cache_resource
+def get_tts_client():
+    return TTSClient()
 
 def main():
     # Header
@@ -165,16 +171,39 @@ def main():
                             st.markdown("**🗣️ Resultado:**")
                             st.markdown(f"*{result['translation']}*")
                             
+                            # Add TTS functionality
+                            tts_client = get_tts_client()
+                            if tts_client.is_available():
+                                tts_html = tts_client.generate_tts_html(
+                                    text=result['translation'],
+                                    dialect=selected_dialect,
+                                    tone=selected_tone
+                                )
+                                components.html(tts_html, height=60)
+                            
                             # Additional info
                             st.markdown("---")
                             st.markdown(f"**🌍 Dialecto:** {dialect_info['description']}")
                             st.markdown(f"**🎭 Tono:** {tone_options[selected_tone]}")
                             st.markdown(f"**📍 Región:** {dialect_info['city']}, {dialect_info['country']}")
                         
+                        # Feedback buttons for translation quality
+                        st.markdown("**📊 ¿Qué te pareció la traducción?**")
+                        col_feedback1, col_feedback2, col_feedback3 = st.columns([1, 1, 2])
+                        
+                        with col_feedback1:
+                            if st.button("👍 Excelente", key="good_feedback"):
+                                st.success("¡Gracias por tu feedback positivo!")
+                                # TODO: Log positive feedback for prompt improvement
+                        
+                        with col_feedback2:
+                            if st.button("👎 Mejorar", key="bad_feedback"):
+                                st.info("Gracias por tu feedback. Trabajaremos en mejorar.")
+                                # TODO: Log negative feedback for prompt improvement
+                        
                         # Future features placeholder comments
-                        # TODO: Add TTS integration with Chatterbox API
                         # TODO: Log translation to Google Sheets via n8n
-                        # TODO: Add feedback buttons (👍/👎) for prompt improvement
+                        # TODO: Store feedback data for prompt optimization
                         
                     else:
                         st.error(f"❌ Error en la traducción: {result['error']}")

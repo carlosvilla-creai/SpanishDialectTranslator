@@ -1,34 +1,17 @@
-import os
-import tempfile
-from typing import Dict, Any, Optional
+from typing import Dict, Any
 import streamlit as st
-try:
-    import pyttsx3
-    TTS_AVAILABLE = True
-except ImportError:
-    TTS_AVAILABLE = False
 
 class TTSClient:
     """
-    Client for text-to-speech functionality using pyttsx3
+    Client for text-to-speech functionality using browser-based Web Speech API
     Provides audio output for translated Spanish text with dialect-specific voices
     """
     
     def __init__(self):
         """
         Initialize the TTS client
-        Uses pyttsx3 for cross-platform TTS
+        Uses browser Web Speech API for reliable cross-platform TTS
         """
-        self.tts_available = TTS_AVAILABLE
-        if self.tts_available:
-            try:
-                self.engine = pyttsx3.init()
-                self._configure_engine()
-            except Exception:
-                self.tts_available = False
-        else:
-            self.engine = None
-        
         # Voice mapping for different Spanish dialects
         self.dialect_voices = {
             "Mexican Spanish": "es-MX",
@@ -56,98 +39,107 @@ class TTSClient:
         """
         return self.dialect_voices.get(dialect, "es-ES")  # Default to Spain Spanish
     
-    def text_to_speech(self, text: str, dialect: str, tone: str = "neutral") -> Dict[str, Any]:
+    def get_speech_rate(self, tone: str) -> float:
         """
-        Convert text to speech with dialect-specific voice
+        Get speech rate based on tone
+        
+        Args:
+            tone (str): Tone of voice (Informal, Neutral, Formal)
+            
+        Returns:
+            float: Speech rate multiplier
+        """
+        rate_mapping = {
+            "Informal": 1.1,  # Slightly faster for casual speech
+            "Neutral": 1.0,   # Normal rate
+            "Formal": 0.9     # Slightly slower for formal speech
+        }
+        return rate_mapping.get(tone, 1.0)
+    
+    def generate_tts_html(self, text: str, dialect: str, tone: str) -> str:
+        """
+        Generate HTML with JavaScript for Web Speech API TTS
         
         Args:
             text (str): Text to convert to speech
             dialect (str): Target Spanish dialect
-            tone (str): Tone of voice (informal, neutral, formal)
+            tone (str): Tone of voice
             
         Returns:
-            Dict[str, Any]: Result with audio data or error message
+            str: HTML code with embedded TTS functionality
         """
-        try:
-            # Get voice for dialect
-            voice_code = self.get_voice_for_dialect(dialect)
+        voice_code = self.get_voice_for_dialect(dialect)
+        speech_rate = self.get_speech_rate(tone)
+        
+        # Clean text for JavaScript
+        clean_text = text.replace('"', '\\"').replace("'", "\\'")
+        
+        html_code = f"""
+        <div style="margin: 10px 0;">
+            <button onclick="playAudio()" style="
+                background-color: #ff6b6b;
+                color: white;
+                border: none;
+                padding: 8px 16px;
+                border-radius: 5px;
+                cursor: pointer;
+                font-size: 14px;
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+            ">
+                🔊 Escuchar traducción
+            </button>
+            <span id="tts-status" style="margin-left: 10px; font-size: 12px; color: #666;"></span>
+        </div>
+        
+        <script>
+        function playAudio() {{
+            const statusElement = document.getElementById('tts-status');
             
-            # Adjust speech rate based on tone
-            rate_mapping = {
-                "Informal": 1.1,  # Slightly faster for casual speech
-                "Neutral": 1.0,   # Normal rate
-                "Formal": 0.9     # Slightly slower for formal speech
-            }
-            speech_rate = rate_mapping.get(tone, 1.0)
-            
-            # Generate audio
-            audio_data = self.tts.synthesize(
-                text=text,
-                voice=voice_code,
-                rate=speech_rate,
-                pitch=1.0,
-                volume=0.8
-            )
-            
-            if audio_data:
-                return {
-                    "success": True,
-                    "audio_data": audio_data,
-                    "voice_used": voice_code,
-                    "error": None
-                }
-            else:
-                return {
-                    "success": False,
-                    "audio_data": None,
-                    "voice_used": voice_code,
-                    "error": "Failed to generate audio"
-                }
+            if ('speechSynthesis' in window) {{
+                // Stop any ongoing speech
+                window.speechSynthesis.cancel();
                 
-        except Exception as e:
-            return {
-                "success": False,
-                "audio_data": None,
-                "voice_used": None,
-                "error": f"TTS error: {str(e)}"
-            }
+                const utterance = new SpeechSynthesisUtterance("{clean_text}");
+                utterance.lang = "{voice_code}";
+                utterance.rate = {speech_rate};
+                utterance.pitch = 1.0;
+                utterance.volume = 0.8;
+                
+                utterance.onstart = function() {{
+                    statusElement.textContent = "Reproduciendo...";
+                    statusElement.style.color = "#4CAF50";
+                }};
+                
+                utterance.onend = function() {{
+                    statusElement.textContent = "Terminado";
+                    statusElement.style.color = "#666";
+                    setTimeout(() => {{
+                        statusElement.textContent = "";
+                    }}, 2000);
+                }};
+                
+                utterance.onerror = function(event) {{
+                    statusElement.textContent = "Error de audio";
+                    statusElement.style.color = "#f44336";
+                }};
+                
+                window.speechSynthesis.speak(utterance);
+            }} else {{
+                statusElement.textContent = "TTS no disponible en este navegador";
+                statusElement.style.color = "#f44336";
+            }}
+        }}
+        </script>
+        """
+        return html_code
     
-    def save_audio_temp(self, audio_data: bytes) -> Optional[str]:
+    def is_available(self) -> bool:
         """
-        Save audio data to temporary file for Streamlit playback
-        
-        Args:
-            audio_data (bytes): Audio data from TTS
-            
-        Returns:
-            Optional[str]: Path to temporary audio file or None if failed
-        """
-        try:
-            # Create temporary file
-            with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as tmp_file:
-                tmp_file.write(audio_data)
-                return tmp_file.name
-        except Exception as e:
-            st.error(f"Failed to save audio: {str(e)}")
-            return None
-    
-    def test_tts(self) -> Dict[str, Any]:
-        """
-        Test TTS functionality with a simple phrase
+        Check if TTS is available (always true for Web Speech API)
         
         Returns:
-            Dict[str, Any]: Test result
+            bool: Always True for browser-based TTS
         """
-        test_text = "Hola, esta es una prueba de audio."
-        result = self.text_to_speech(test_text, "Mexican Spanish", "Neutral")
-        
-        if result["success"]:
-            return {
-                "success": True,
-                "message": "TTS test successful"
-            }
-        else:
-            return {
-                "success": False,
-                "message": f"TTS test failed: {result['error']}"
-            }
+        return True

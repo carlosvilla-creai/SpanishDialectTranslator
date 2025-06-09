@@ -66,11 +66,12 @@
 4. Set up email notifications
 5. Connect to existing Streamlit app
 
-### 2. **Chatterbox TTS (Text-to-Speech)**
-- **Status**: 🟡 Not Implemented (Optional)
-- **Potential Use Cases**:
-  - Audio output of translated text
-  - Pronunciation examples for different dialects
+### 2. **Text-to-Speech (TTS)**
+- **Status**: ✅ Implemented (Web Speech API)
+- **Current Use Cases**:
+  - Audio output of translated text using browser TTS
+  - Dialect-specific voice selection
+  - Tone-adjusted speech rate (Informal: faster, Formal: slower)
   - Accessibility features for visually impaired users
 
 #### Future Implementation Plan:

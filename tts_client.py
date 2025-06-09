@@ -90,19 +90,70 @@ class TTSClient:
             ">
                 🔊 Escuchar traducción
             </button>
+            <button onclick="showAvailableVoices()" style="
+                background-color: #4CAF50;
+                color: white;
+                border: none;
+                padding: 8px 12px;
+                border-radius: 5px;
+                cursor: pointer;
+                font-size: 12px;
+                margin-left: 8px;
+            ">
+                🎤 Ver voces
+            </button>
             <span id="tts-status" style="margin-left: 10px; font-size: 12px; color: #666;"></span>
         </div>
+        <div id="voice-info" style="font-size: 11px; color: #888; margin-top: 5px;"></div>
         
         <script>
+        let availableVoices = [];
+        
+        function loadVoices() {{
+            availableVoices = window.speechSynthesis.getVoices();
+        }}
+        
+        // Load voices when they become available
+        if (speechSynthesis.onvoiceschanged !== undefined) {{
+            speechSynthesis.onvoiceschanged = loadVoices;
+        }}
+        loadVoices();
+        
+        function findBestVoice(targetLang) {{
+            // First try to find exact match
+            let exactMatch = availableVoices.find(voice => voice.lang === targetLang);
+            if (exactMatch) return exactMatch;
+            
+            // Then try to find language match (e.g., es-MX -> es)
+            let langCode = targetLang.split('-')[0];
+            let langMatch = availableVoices.find(voice => voice.lang.startsWith(langCode));
+            if (langMatch) return langMatch;
+            
+            // Finally, try to find any Spanish voice
+            let spanishVoice = availableVoices.find(voice => voice.lang.startsWith('es'));
+            return spanishVoice || availableVoices[0];
+        }}
+        
         function playAudio() {{
             const statusElement = document.getElementById('tts-status');
+            const voiceInfoElement = document.getElementById('voice-info');
             
             if ('speechSynthesis' in window) {{
                 // Stop any ongoing speech
                 window.speechSynthesis.cancel();
                 
+                // Find best available voice
+                const bestVoice = findBestVoice("{voice_code}");
+                
                 const utterance = new SpeechSynthesisUtterance("{clean_text}");
-                utterance.lang = "{voice_code}";
+                if (bestVoice) {{
+                    utterance.voice = bestVoice;
+                    voiceInfoElement.textContent = `Usando: ${{bestVoice.name}} (${{bestVoice.lang}})`;
+                }} else {{
+                    utterance.lang = "{voice_code}";
+                    voiceInfoElement.textContent = `Usando código de idioma: {voice_code}`;
+                }}
+                
                 utterance.rate = {speech_rate};
                 utterance.pitch = 1.0;
                 utterance.volume = 0.8;
@@ -129,6 +180,22 @@ class TTSClient:
             }} else {{
                 statusElement.textContent = "TTS no disponible en este navegador";
                 statusElement.style.color = "#f44336";
+            }}
+        }}
+        
+        function showAvailableVoices() {{
+            const voiceInfoElement = document.getElementById('voice-info');
+            loadVoices(); // Refresh voices
+            
+            const spanishVoices = availableVoices.filter(voice => voice.lang.startsWith('es'));
+            
+            if (spanishVoices.length > 0) {{
+                const voiceList = spanishVoices.map(voice => 
+                    `${{voice.name}} (${{voice.lang}})`
+                ).join(', ');
+                voiceInfoElement.innerHTML = `<strong>Voces españolas disponibles:</strong><br>${{voiceList}}`;
+            }} else {{
+                voiceInfoElement.textContent = "No se encontraron voces en español en este navegador";
             }}
         }}
         </script>

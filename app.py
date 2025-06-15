@@ -1,6 +1,7 @@
 import streamlit as st
 import streamlit.components.v1 as components
 import os
+from urllib.parse import urlparse, parse_qs
 from gemini_client import GeminiClient
 from tts_client import TTSClient
 from slack_client import SlackClient
@@ -279,17 +280,39 @@ Configurar variables de entorno:
         elif not onedrive_client.access_token:
             st.info("🔐 Autorización de OneDrive requerida")
             auth_url = onedrive_client.get_auth_url()
-            st.markdown(f"[🔗 Autorizar acceso a OneDrive]({auth_url})")
             
-            auth_code = st.text_input("Código de autorización:", help="Pega aquí el código que obtienes después de autorizar")
-            if st.button("✅ Confirmar autorización") and auth_code:
-                with st.spinner("Intercambiando código por token..."):
-                    token_result = onedrive_client.exchange_code_for_token(auth_code)
-                    if token_result["success"]:
-                        st.success("✅ OneDrive autorizado correctamente!")
-                        st.rerun()
+            st.markdown("**Pasos para autorizar:**")
+            st.markdown(f"1. [🔗 Haz clic aquí para autorizar OneDrive]({auth_url})")
+            st.markdown("2. Inicia sesión con tu cuenta Microsoft")
+            st.markdown("3. Acepta los permisos solicitados")
+            st.markdown("4. **Importante**: Después de autorizar, verás una página en blanco con una URL que contiene `code=`")
+            st.markdown("5. Copia toda la URL de esa página y pégala abajo")
+            
+            redirect_url = st.text_input(
+                "URL completa después de autorizar:", 
+                help="Pega aquí la URL completa (que contiene code=...)",
+                placeholder="https://login.microsoftonline.com/common/oauth2/nativeclient?code=..."
+            )
+            
+            if st.button("✅ Extraer código y autorizar") and redirect_url:
+                try:
+                    # Extract authorization code from URL
+                    parsed_url = urlparse(redirect_url)
+                    query_params = parse_qs(parsed_url.query)
+                    auth_code = query_params.get('code', [None])[0]
+                    
+                    if auth_code:
+                        with st.spinner("Intercambiando código por token..."):
+                            token_result = onedrive_client.exchange_code_for_token(auth_code)
+                            if token_result["success"]:
+                                st.success("✅ OneDrive autorizado correctamente!")
+                                st.rerun()
+                            else:
+                                st.error(f"❌ Error: {token_result['message']}")
                     else:
-                        st.error(f"❌ Error: {token_result['message']}")
+                        st.error("❌ No se encontró código de autorización en la URL")
+                except Exception as e:
+                    st.error(f"❌ Error procesando URL: {str(e)}")
         else:
             st.success("✅ OneDrive conectado")
             

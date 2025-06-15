@@ -56,9 +56,9 @@ class OneDriveClient:
         Returns:
             str: Authorization URL for user consent
         """
-        scopes = "Files.ReadWrite offline_access"
+        scopes = "https://graph.microsoft.com/Files.ReadWrite https://graph.microsoft.com/offline_access"
         auth_url = (
-            f"https://login.microsoftonline.com/{self.tenant_id}/oauth2/v2.0/authorize?"
+            f"https://login.microsoftonline.com/common/oauth2/v2.0/authorize?"
             f"client_id={self.client_id}&"
             f"response_type=code&"
             f"redirect_uri={self.redirect_uri}&"
@@ -79,7 +79,7 @@ class OneDriveClient:
             Dict[str, Any]: Token exchange result
         """
         try:
-            token_url = f"https://login.microsoftonline.com/{self.tenant_id}/oauth2/v2.0/token"
+            token_url = "https://login.microsoftonline.com/common/oauth2/v2.0/token"
             
             data = {
                 "client_id": self.client_id,
@@ -87,7 +87,7 @@ class OneDriveClient:
                 "code": auth_code,
                 "redirect_uri": self.redirect_uri,
                 "grant_type": "authorization_code",
-                "scope": "Files.ReadWrite offline_access"
+                "scope": "https://graph.microsoft.com/Files.ReadWrite https://graph.microsoft.com/offline_access"
             }
             
             response = requests.post(token_url, data=data)
@@ -130,14 +130,14 @@ class OneDriveClient:
             }
         
         try:
-            token_url = f"https://login.microsoftonline.com/{self.tenant_id}/oauth2/v2.0/token"
+            token_url = "https://login.microsoftonline.com/common/oauth2/v2.0/token"
             
             data = {
                 "client_id": self.client_id,
                 "client_secret": self.client_secret,
                 "refresh_token": self.refresh_token,
                 "grant_type": "refresh_token",
-                "scope": "Files.ReadWrite offline_access"
+                "scope": "https://graph.microsoft.com/Files.ReadWrite https://graph.microsoft.com/offline_access"
             }
             
             response = requests.post(token_url, data=data)

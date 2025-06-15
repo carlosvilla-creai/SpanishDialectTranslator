@@ -282,17 +282,21 @@ Configurar variables de entorno:
             st.info("🔐 Autorización de OneDrive requerida")
             auth_url = onedrive_client.get_auth_url()
             
+            st.markdown("**Configuración requerida en Azure Portal:**")
+            st.code("Redirect URI: http://localhost:8080")
+            st.markdown("Ve a Azure Portal → App registrations → Tu app → Authentication → Add a platform → Web → Add redirect URI")
+            
             st.markdown("**Pasos para autorizar:**")
             st.markdown(f"1. [🔗 Haz clic aquí para autorizar OneDrive]({auth_url})")
             st.markdown("2. Inicia sesión con tu cuenta Microsoft")
             st.markdown("3. Acepta los permisos solicitados")
-            st.markdown("4. **Importante**: Después de autorizar, verás una página en blanco con una URL que contiene `code=`")
-            st.markdown("5. Copia toda la URL de esa página y pégala abajo")
+            st.markdown("4. **Importante**: Te llevará a localhost:8080 (página de error), copia toda la URL")
+            st.markdown("5. Pega la URL completa abajo")
             
             redirect_url = st.text_input(
                 "URL completa después de autorizar:", 
-                help="Pega aquí la URL completa (que contiene code=...)",
-                placeholder="https://login.microsoftonline.com/common/oauth2/nativeclient?code=..."
+                help="Pega aquí la URL completa de localhost:8080 (que contiene code=...)",
+                placeholder="http://localhost:8080/?code=..."
             )
             
             if st.button("✅ Extraer código y autorizar") and redirect_url:

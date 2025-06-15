@@ -306,6 +306,9 @@ Configurar variables de entorno:
                     query_params = parse_qs(parsed_url.query)
                     auth_code = query_params.get('code', [None])[0]
                     
+                    st.write(f"🔍 URL procesada: {redirect_url}")
+                    st.write(f"🔍 Código extraído: {auth_code[:20] if auth_code else 'None'}...")
+                    
                     if auth_code:
                         with st.spinner("Intercambiando código por token..."):
                             token_result = onedrive_client.exchange_code_for_token(auth_code)
@@ -314,6 +317,8 @@ Configurar variables de entorno:
                                 st.rerun()
                             else:
                                 st.error(f"❌ Error: {token_result['message']}")
+                                if 'error' in token_result:
+                                    st.code(token_result['error'])
                     else:
                         st.error("❌ No se encontró código de autorización en la URL")
                 except Exception as e:

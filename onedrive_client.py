@@ -86,11 +86,15 @@ class OneDriveClient:
                 "client_secret": self.client_secret,
                 "code": auth_code,
                 "redirect_uri": self.redirect_uri,
-                "grant_type": "authorization_code",
-                "scope": "https://graph.microsoft.com/Files.ReadWrite https://graph.microsoft.com/offline_access"
+                "grant_type": "authorization_code"
             }
             
             response = requests.post(token_url, data=data)
+            
+            print(f"[DEBUG] Token request URL: {token_url}")
+            print(f"[DEBUG] Token request data: {data}")
+            print(f"[DEBUG] Response status: {response.status_code}")
+            print(f"[DEBUG] Response text: {response.text}")
             
             if response.status_code == 200:
                 token_data = response.json()

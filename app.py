@@ -4,6 +4,7 @@ import os
 from gemini_client import GeminiClient
 from tts_client import TTSClient
 from slack_client import SlackClient
+from onedrive_client import OneDriveClient
 
 # Page configuration
 st.set_page_config(page_title="Traductor de Español(es)",
@@ -31,6 +32,10 @@ def get_tts_client():
 @st.cache_resource
 def get_slack_client():
     return SlackClient()
+
+@st.cache_resource
+def get_onedrive_client():
+    return OneDriveClient()
 
 
 def main():
@@ -207,38 +212,135 @@ def main():
         else:
             st.info("✨ La traducción aparecerá aquí")
 
-    # Slack Integration — placed outside columns and translation blocks
+    # Integration Actions — placed outside columns and translation blocks
+    if st.session_state["last_translation"]:
+        st.markdown("---")
+        st.markdown("**📤 Compartir y Guardar**")
+        
+        col_slack, col_onedrive = st.columns([1, 1])
+        
+        # Slack Integration
+        with col_slack:
+            slack_client = get_slack_client()
+            if slack_client.is_configured:
+                if st.button("📤 Enviar a Slack", key="send_slack"):
+                    data = st.session_state["last_translation"]
+                    with st.spinner("Enviando a Slack..."):
+                        slack_result = slack_client.send_translation(
+                            original_text=data["original"],
+                            translation=data["translation"],
+                            dialect=data["dialect"],
+                            tone=data["tone"],
+                            country=data["country"],
+                            city=data["city"])
+                        
+                        if slack_result["success"]:
+                            st.success("✅ Enviado a Slack!")
+                        else:
+                            st.error(f"❌ Error: {slack_result['message']}")
+            else:
+                st.warning("⚙️ Slack no configurado")
+        
+        # OneDrive Integration
+        with col_onedrive:
+            onedrive_client = get_onedrive_client()
+            if onedrive_client.is_configured and onedrive_client.access_token:
+                if st.button("💾 Guardar en OneDrive", key="save_onedrive"):
+                    data = st.session_state["last_translation"]
+                    with st.spinner("Guardando en OneDrive..."):
+                        save_result = onedrive_client.save_translation_history(
+                            original_text=data["original"],
+                            translation=data["translation"],
+                            dialect=data["dialect"],
+                            tone=data["tone"],
+                            country=data["country"],
+                            city=data["city"])
+                        
+                        if save_result["success"]:
+                            st.success(f"✅ Guardado! Total: {save_result['total_translations']}")
+                        else:
+                            st.error(f"❌ Error: {save_result['message']}")
+            else:
+                st.warning("⚙️ OneDrive no configurado")
+
+    # OneDrive History Management
     st.markdown("---")
-    slack_client = get_slack_client()
-    if slack_client.is_configured and st.session_state["last_translation"]:
-        st.markdown("**📤 ¿Quieres compartirlo con el equipo en Slack?**")
-        if st.button("📤 Enviar a Slack", key="send_slack"):
-            st.write("🔍 DEBUG: Button clicked!")
-            data = st.session_state["last_translation"]
-            with st.spinner("Enviando a Slack..."):
-                slack_result = slack_client.send_translation(
-                    original_text=data["original"],
-                    translation=data["translation"],
-                    dialect=data["dialect"],
-                    tone=data["tone"],
-                    country=data["country"],
-                    city=data["city"])
-                st.write(f"🔍 DEBUG: Slack result: {slack_result}")
-                if slack_result["success"]:
-                    st.success("✅ Enviado a Slack exitosamente!")
+    with st.expander("📊 Gestión de Historial OneDrive"):
+        onedrive_client = get_onedrive_client()
+        
+        if not onedrive_client.is_configured:
+            st.warning("⚙️ OneDrive no configurado. Necesitas credenciales de Microsoft Azure.")
+            st.code("""
+Configurar variables de entorno:
+- MICROSOFT_CLIENT_ID
+- MICROSOFT_CLIENT_SECRET  
+- MICROSOFT_TENANT_ID
+            """)
+        elif not onedrive_client.access_token:
+            st.info("🔐 Autorización de OneDrive requerida")
+            auth_url = onedrive_client.get_auth_url()
+            st.markdown(f"[🔗 Autorizar acceso a OneDrive]({auth_url})")
+            
+            auth_code = st.text_input("Código de autorización:", help="Pega aquí el código que obtienes después de autorizar")
+            if st.button("✅ Confirmar autorización") and auth_code:
+                with st.spinner("Intercambiando código por token..."):
+                    token_result = onedrive_client.exchange_code_for_token(auth_code)
+                    if token_result["success"]:
+                        st.success("✅ OneDrive autorizado correctamente!")
+                        st.rerun()
+                    else:
+                        st.error(f"❌ Error: {token_result['message']}")
+        else:
+            st.success("✅ OneDrive conectado")
+            
+            col_stats, col_export = st.columns([1, 1])
+            
+            with col_stats:
+                if st.button("📈 Ver estadísticas"):
+                    with st.spinner("Cargando estadísticas..."):
+                        stats_result = onedrive_client.get_translation_stats()
+                        if stats_result["success"]:
+                            stats = stats_result["stats"]
+                            st.metric("Total traducciones", stats["total_translations"])
+                            
+                            if stats["total_translations"] > 0:
+                                st.write("**Dialectos más usados:**")
+                                for dialect, count in list(stats["dialects_used"].items())[:5]:
+                                    st.write(f"• {dialect}: {count}")
+                                
+                                st.write("**Tonos preferidos:**")
+                                for tone, count in stats["tones_used"].items():
+                                    st.write(f"• {tone}: {count}")
+                        else:
+                            st.error(f"Error: {stats_result['message']}")
+            
+            with col_export:
+                if st.button("📥 Exportar CSV"):
+                    with st.spinner("Exportando a CSV..."):
+                        export_result = onedrive_client.export_to_csv()
+                        if export_result["success"]:
+                            st.success(f"✅ Exportado: {export_result['records_exported']} registros")
+                        else:
+                            st.error(f"Error: {export_result['message']}")
+            
+            if st.button("🔄 Probar conexión"):
+                test_result = onedrive_client.test_connection()
+                if test_result["success"]:
+                    st.success(f"✅ Conectado como: {test_result['user']}")
                 else:
-                    st.error(f"❌ Error: {slack_result['message']}")
-                    st.error(
-                        f"Detalles: {slack_result.get('error', 'Sin detalles')}"
-                    )
-    elif not slack_client.is_configured:
-        st.warning("⚙️ Slack no configurado")
+                    st.error(f"❌ {test_result['message']}")
 
     # Footer
     st.markdown("---")
     with st.expander("ℹ️ Información adicional"):
         st.markdown("""
         Esta aplicación utiliza Gemini Flash 2.0 para traducir texto español a formas coloquiales de diferentes países latinoamericanos.
+        
+        **Integraciones:**
+        - 🤖 Google Gemini Flash 2.0 para traducción
+        - 🔊 Web Speech API para texto-a-voz
+        - 💬 Slack para compartir con equipos
+        - 💾 OneDrive para historial de traducciones
         """)
 
 

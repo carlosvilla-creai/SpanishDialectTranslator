@@ -58,7 +58,7 @@ class OneDriveClient:
         """
         scopes = "https://graph.microsoft.com/Files.ReadWrite https://graph.microsoft.com/offline_access"
         auth_url = (
-            f"https://login.microsoftonline.com/common/oauth2/v2.0/authorize?"
+            f"https://login.microsoftonline.com/{self.tenant_id}/oauth2/v2.0/authorize?"
             f"client_id={self.client_id}&"
             f"response_type=code&"
             f"redirect_uri={self.redirect_uri}&"
@@ -79,7 +79,7 @@ class OneDriveClient:
             Dict[str, Any]: Token exchange result
         """
         try:
-            token_url = "https://login.microsoftonline.com/common/oauth2/v2.0/token"
+            token_url = f"https://login.microsoftonline.com/{self.tenant_id}/oauth2/v2.0/token"
             
             data = {
                 "client_id": self.client_id,
@@ -130,7 +130,7 @@ class OneDriveClient:
             }
         
         try:
-            token_url = "https://login.microsoftonline.com/common/oauth2/v2.0/token"
+            token_url = f"https://login.microsoftonline.com/{self.tenant_id}/oauth2/v2.0/token"
             
             data = {
                 "client_id": self.client_id,

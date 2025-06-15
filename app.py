@@ -283,20 +283,20 @@ Configurar variables de entorno:
             auth_url = onedrive_client.get_auth_url()
             
             st.markdown("**Configuración requerida en Azure Portal:**")
-            st.code("Redirect URI: https://472cb119-b4ec-4dda-9931-d10444e7f30c-00-2api752irb5dv.worf.replit.dev")
-            st.markdown("Ve a Azure Portal → App registrations → Tu app → Authentication → Add a platform → Web → Add redirect URI")
+            st.code("Redirect URI: https://login.microsoftonline.com/common/oauth2/nativeclient")
+            st.markdown("Ve a Azure Portal → App registrations → Tu app → Authentication → Add a platform → Mobile and desktop applications → Check the nativeclient URL")
             
             st.markdown("**Pasos para autorizar:**")
             st.markdown(f"1. [🔗 Haz clic aquí para autorizar OneDrive]({auth_url})")
             st.markdown("2. Inicia sesión con tu cuenta Microsoft")
             st.markdown("3. Acepta los permisos solicitados")
-            st.markdown("4. **Importante**: Te redirigirá de vuelta a tu app Replit, copia toda la URL")
+            st.markdown("4. **Importante**: Te llevará a una página en blanco, copia toda la URL")
             st.markdown("5. Pega la URL completa abajo")
             
             redirect_url = st.text_input(
                 "URL completa después de autorizar:", 
-                help="Pega aquí la URL completa de tu app Replit (que contiene code=...)",
-                placeholder="https://472cb119-b4ec-4dda-9931-d10444e7f30c-00-2api752irb5dv.worf.replit.dev/?code=..."
+                help="Pega aquí la URL completa (que contiene code=...)",
+                placeholder="https://login.microsoftonline.com/common/oauth2/nativeclient?code=..."
             )
             
             if st.button("✅ Extraer código y autorizar") and redirect_url:

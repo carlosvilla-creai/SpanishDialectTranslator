@@ -39,6 +39,21 @@
   - TopK: 40, TopP: 0.95 (controlled randomness)
   - Max tokens: 1024 (sufficient for translations)
 
+#### 5. **Microsoft OneDrive Integration**
+- **Status**: ✅ Fully Implemented
+- **Usage**: Translation history storage and analytics using Microsoft Graph API
+- **Implementation Details**:
+  - OAuth 2.0 authentication flow with Microsoft Azure
+  - Structured JSON storage for translation records
+  - CSV export functionality for data analysis
+  - Translation statistics and usage analytics
+  - MCP-compliant data structure for historical records
+- **Features**:
+  - Automatic translation logging with metadata
+  - Historical statistics (dialects, tones, frequency)
+  - CSV export for external analysis
+  - User authentication and token management
+
 ## 🟡 Optional Technologies for Future Implementation
 
 ### 1. **n8n Automation & Workflow Integration**

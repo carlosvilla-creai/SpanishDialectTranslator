@@ -274,10 +274,9 @@ def main():
             st.code("""
 Configurar variables de entorno:
 - MICROSOFT_CLIENT_ID (Application ID de Azure)
-- MICROSOFT_CLIENT_SECRET (Client Secret de Azure)  
 - MICROSOFT_TENANT_ID (Directory ID - formato: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)
             """)
-            st.error("⚠️ **Problema detectado**: El TENANT_ID parece ser incorrecto. Debe ser el Directory ID (GUID de 36 caracteres), no el Client Secret.")
+            st.info("Nota: No se requiere Client Secret para aplicaciones públicas")
         elif not onedrive_client.access_token:
             st.info("🔐 Autorización de OneDrive requerida")
             auth_url = onedrive_client.get_auth_url()

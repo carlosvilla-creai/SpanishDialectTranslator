@@ -43,7 +43,6 @@ class OneDriveClient:
         
         self.is_configured = bool(
             self.client_id and 
-            self.client_secret and 
             self.tenant_id
         )
         
@@ -83,7 +82,6 @@ class OneDriveClient:
             
             data = {
                 "client_id": self.client_id,
-                "client_secret": self.client_secret,
                 "code": auth_code,
                 "redirect_uri": self.redirect_uri,
                 "grant_type": "authorization_code"
@@ -138,10 +136,8 @@ class OneDriveClient:
             
             data = {
                 "client_id": self.client_id,
-                "client_secret": self.client_secret,
                 "refresh_token": self.refresh_token,
-                "grant_type": "refresh_token",
-                "scope": "https://graph.microsoft.com/Files.ReadWrite https://graph.microsoft.com/offline_access"
+                "grant_type": "refresh_token"
             }
             
             response = requests.post(token_url, data=data)

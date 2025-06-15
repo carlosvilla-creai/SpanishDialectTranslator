@@ -32,7 +32,7 @@ class OneDriveClient:
         self.client_id = os.getenv("MICROSOFT_CLIENT_ID", "")
         self.client_secret = os.getenv("MICROSOFT_CLIENT_SECRET", "")
         self.tenant_id = os.getenv("MICROSOFT_TENANT_ID", "")
-        self.redirect_uri = os.getenv("MICROSOFT_REDIRECT_URI", "https://traductor-de-espaoles-mauro-colli-mauri.replit.app")
+        self.redirect_uri = os.getenv("MICROSOFT_REDIRECT_URI", "https://472cb119-b4ec-4dda-9931-d10444e7f30c-00-2api752irb5dv.worf.replit.dev")
         
         self.access_token = None
         self.refresh_token = None

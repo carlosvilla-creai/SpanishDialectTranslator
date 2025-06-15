@@ -283,7 +283,7 @@ Configurar variables de entorno:
             auth_url = onedrive_client.get_auth_url()
             
             st.markdown("**Configuración requerida en Azure Portal:**")
-            st.code("Redirect URI: https://traductor-de-espaoles-mauro-colli-mauri.replit.app")
+            st.code("Redirect URI: https://472cb119-b4ec-4dda-9931-d10444e7f30c-00-2api752irb5dv.worf.replit.dev")
             st.markdown("Ve a Azure Portal → App registrations → Tu app → Authentication → Add a platform → Web → Add redirect URI")
             
             st.markdown("**Pasos para autorizar:**")
@@ -296,7 +296,7 @@ Configurar variables de entorno:
             redirect_url = st.text_input(
                 "URL completa después de autorizar:", 
                 help="Pega aquí la URL completa de tu app Replit (que contiene code=...)",
-                placeholder="https://traductor-de-espaoles-mauro-colli-mauri.replit.app/?code=..."
+                placeholder="https://472cb119-b4ec-4dda-9931-d10444e7f30c-00-2api752irb5dv.worf.replit.dev/?code=..."
             )
             
             if st.button("✅ Extraer código y autorizar") and redirect_url:

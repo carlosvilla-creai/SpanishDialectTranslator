@@ -34,6 +34,7 @@ def get_tts_client():
 def get_slack_client():
     return SlackClient()
 
+
 @st.cache_resource
 def get_onedrive_client():
     return OneDriveClient()
@@ -217,9 +218,9 @@ def main():
     if st.session_state["last_translation"]:
         st.markdown("---")
         st.markdown("**📤 Compartir y Guardar**")
-        
+
         col_slack, col_onedrive = st.columns([1, 1])
-        
+
         # Slack Integration
         with col_slack:
             slack_client = get_slack_client()
@@ -234,14 +235,14 @@ def main():
                             tone=data["tone"],
                             country=data["country"],
                             city=data["city"])
-                        
+
                         if slack_result["success"]:
                             st.success("✅ Enviado a Slack!")
                         else:
                             st.error(f"❌ Error: {slack_result['message']}")
             else:
                 st.warning("⚙️ Slack no configurado")
-        
+
         # OneDrive Integration
         with col_onedrive:
             onedrive_client = get_onedrive_client()
@@ -256,9 +257,11 @@ def main():
                             tone=data["tone"],
                             country=data["country"],
                             city=data["city"])
-                        
+
                         if save_result["success"]:
-                            st.success(f"✅ Guardado! Total: {save_result['total_translations']}")
+                            st.success(
+                                f"✅ Guardado! Total: {save_result['total_translations']}"
+                            )
                         else:
                             st.error(f"❌ Error: {save_result['message']}")
             else:
@@ -268,93 +271,107 @@ def main():
     st.markdown("---")
     with st.expander("📊 Gestión de Historial OneDrive"):
         onedrive_client = get_onedrive_client()
-        
+
         if not onedrive_client.is_configured:
-            st.warning("⚙️ OneDrive no configurado. Necesitas credenciales de Microsoft Azure.")
+            st.warning(
+                "⚙️ OneDrive no configurado. Necesitas credenciales de Microsoft Azure."
+            )
             st.code("""
 Configurar variables de entorno:
 - MICROSOFT_CLIENT_ID (Application ID de Azure)
 - MICROSOFT_TENANT_ID (Directory ID - formato: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)
             """)
-            st.info("Nota: No se requiere Client Secret para aplicaciones públicas")
+            st.info(
+                "Nota: No se requiere Client Secret para aplicaciones públicas"
+            )
         elif not onedrive_client.access_token:
             st.info("🔐 Autorización de OneDrive requerida")
             auth_url = onedrive_client.get_auth_url()
-            
-            st.markdown("**Configuración requerida en Azure Portal:**")
-            st.code("Redirect URI: https://login.microsoftonline.com/common/oauth2/nativeclient")
-            st.markdown("Ve a Azure Portal → App registrations → Tu app → Authentication → Add a platform → Mobile and desktop applications → Check the nativeclient URL")
-            
+
             st.markdown("**Pasos para autorizar:**")
-            st.markdown(f"1. [🔗 Haz clic aquí para autorizar OneDrive]({auth_url})")
+            st.markdown(
+                f"1. [🔗 Haz clic aquí para autorizar OneDrive]({auth_url})")
             st.markdown("2. Inicia sesión con tu cuenta Microsoft")
             st.markdown("3. Acepta los permisos solicitados")
-            st.markdown("4. **Importante**: Te llevará a una página en blanco, copia toda la URL")
-            st.markdown("5. Pega la URL completa abajo")
-            
-            redirect_url = st.text_input(
-                "URL completa después de autorizar:", 
-                help="Pega aquí la URL completa (que contiene code=...)",
-                placeholder="https://login.microsoftonline.com/common/oauth2/nativeclient?code=..."
+            st.markdown(
+                "4. **Importante**: Te llevará a una página en blanco, copia toda la URL"
             )
-            
+            st.markdown("5. Pega la URL completa abajo")
+
+            redirect_url = st.text_input(
+                "URL completa después de autorizar:",
+                help="Pega aquí la URL completa (que contiene code=...)",
+                placeholder=
+                "https://login.microsoftonline.com/common/oauth2/nativeclient?code=..."
+            )
+
             if st.button("✅ Extraer código y autorizar") and redirect_url:
                 try:
                     # Extract authorization code from URL
                     parsed_url = urlparse(redirect_url)
                     query_params = parse_qs(parsed_url.query)
                     auth_code = query_params.get('code', [None])[0]
-                    
+
                     st.write(f"🔍 URL procesada: {redirect_url}")
-                    st.write(f"🔍 Código extraído: {auth_code[:20] if auth_code else 'None'}...")
-                    
+                    st.write(
+                        f"🔍 Código extraído: {auth_code[:20] if auth_code else 'None'}..."
+                    )
+
                     if auth_code:
                         with st.spinner("Intercambiando código por token..."):
-                            token_result = onedrive_client.exchange_code_for_token(auth_code)
+                            token_result = onedrive_client.exchange_code_for_token(
+                                auth_code)
                             if token_result["success"]:
-                                st.success("✅ OneDrive autorizado correctamente!")
+                                st.success(
+                                    "✅ OneDrive autorizado correctamente!")
                                 st.rerun()
                             else:
                                 st.error(f"❌ Error: {token_result['message']}")
                                 if 'error' in token_result:
                                     st.code(token_result['error'])
                     else:
-                        st.error("❌ No se encontró código de autorización en la URL")
+                        st.error(
+                            "❌ No se encontró código de autorización en la URL"
+                        )
                 except Exception as e:
                     st.error(f"❌ Error procesando URL: {str(e)}")
         else:
             st.success("✅ OneDrive conectado")
-            
+
             col_stats, col_export = st.columns([1, 1])
-            
+
             with col_stats:
                 if st.button("📈 Ver estadísticas"):
                     with st.spinner("Cargando estadísticas..."):
                         stats_result = onedrive_client.get_translation_stats()
                         if stats_result["success"]:
                             stats = stats_result["stats"]
-                            st.metric("Total traducciones", stats["total_translations"])
-                            
+                            st.metric("Total traducciones",
+                                      stats["total_translations"])
+
                             if stats["total_translations"] > 0:
                                 st.write("**Dialectos más usados:**")
-                                for dialect, count in list(stats["dialects_used"].items())[:5]:
+                                for dialect, count in list(
+                                        stats["dialects_used"].items())[:5]:
                                     st.write(f"• {dialect}: {count}")
-                                
+
                                 st.write("**Tonos preferidos:**")
                                 for tone, count in stats["tones_used"].items():
                                     st.write(f"• {tone}: {count}")
                         else:
                             st.error(f"Error: {stats_result['message']}")
-            
+
             with col_export:
                 if st.button("📥 Exportar CSV"):
                     with st.spinner("Exportando a CSV..."):
                         export_result = onedrive_client.export_to_csv()
                         if export_result["success"]:
-                            st.success(f"✅ Exportado: {export_result['records_exported']} registros")
+                            st.success(
+                                f"✅ Exportado: {export_result['records_exported']} registros"
+                            )
                         else:
                             st.error(f"Error: {export_result['message']}")
-            
+
             if st.button("🔄 Probar conexión"):
                 test_result = onedrive_client.test_connection()
                 if test_result["success"]:
